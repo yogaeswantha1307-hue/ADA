@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a35"><title>THE GAME THAT KNOWS YOU — TGKY // ADAPTIVE PROTOCOL</title>
+<style>
+:root{--navy:#101a35;--cyan:#8de9f5;--lav:#b8a9ff;--pink:#f5a9d5;--mint:#a9f1d3;--ink:#eaf1ff;--muted:#a5b3cf;--glass:rgba(20,31,61,.72);--line:rgba(181,211,255,.18)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1530;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;color:inherit}#app{height:100%;width:100%;display:grid;place-items:center;padding:clamp(0px,2vw,18px)}#game{position:relative;width:min(1180px,100%);height:min(900px,100%);min-height:440px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(129,161,255,.18),transparent 43%),radial-gradient(ellipse at 5% 75%,rgba(102,224,229,.10),transparent 32%),linear-gradient(145deg,#172344,#101a35 55%,#171a3a);box-shadow:0 30px 90px #050b1c99,inset 0 1px 0 #ffffff13;isolation:isolate}
+#game:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(177,207,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(177,207,255,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 85%);animation:grid 30s linear infinite}@keyframes grid{to{background-position:42px 42px}}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}.ambient{position:absolute;width:38vw;height:38vw;max-width:420px;max-height:420px;border-radius:50%;filter:blur(80px);opacity:.12;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}.ambient.a{background:#80e5ed;left:-12%;top:25%}.ambient.b{background:#b49cff;right:-15%;top:5%;animation-delay:-8s}@keyframes drift{to{transform:translate(50px,-35px) scale(1.14)}}
+.hud{position:absolute;z-index:3;inset:0 0 auto;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(180deg,rgba(11,19,42,.8),rgba(11,19,42,.22));border-bottom:1px solid #ffffff10;backdrop-filter:blur(14px)}.brand{font-size:10px;letter-spacing:2.4px;font-weight:800;color:var(--cyan)}.hudright{display:flex;align-items:center;gap:8px}.pill,.icon{border:1px solid var(--line);background:#ffffff09;border-radius:12px;padding:8px 11px;font-size:10px;letter-spacing:.6px;color:var(--muted)}.pill b{color:var(--ink);font-size:12px}.icon{width:36px;height:34px;padding:0;font-size:16px;cursor:pointer}.icon:hover,.btn:hover{border-color:#a7d9f5aa;transform:translateY(-1px)}#message{position:absolute;z-index:4;top:84px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:var(--cyan);opacity:0;transition:opacity .25s;white-space:nowrap;text-shadow:0 0 18px #7be6f5}
+#controls{position:absolute;z-index:4;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:16px}.control{width:72px;height:52px;border:1px solid #b5d5f04d;border-radius:17px;background:#1a2a4dcc;box-shadow:0 8px 24px #060c1d66,inset 0 1px #ffffff1a;touch-action:none;font-size:22px;color:#dff9ff}.control:active{background:#365078;transform:scale(.97)}#toast{position:absolute;z-index:8;bottom:88px;left:50%;transform:translateX(-50%);padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:#101b36ed;color:var(--cyan);font-size:11px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+#overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,14,33,.52);backdrop-filter:blur(14px);overflow:auto}.card{width:min(540px,100%);max-height:100%;overflow:auto;padding:clamp(22px,4vw,38px);border:1px solid #c1d9ff2c;border-radius:25px;background:linear-gradient(145deg,rgba(31,47,83,.88),rgba(17,26,54,.92));box-shadow:0 24px 80px #050a1b80,inset 0 1px #ffffff17;text-align:center;animation:appear .45s cubic-bezier(.2,.8,.2,1)}@keyframes appear{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:800;margin-bottom:14px}.hero{font-size:clamp(27px,5vw,43px);line-height:1.08;letter-spacing:3px;margin:0;font-weight:750}.hero span{color:#b7c9ff}.sub{color:var(--muted);font-size:13px;line-height:1.75;margin:17px auto 23px;max-width:390px}.online{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-size:10px;letter-spacing:1.6px;padding:9px 12px;border:1px solid #9ff0d52e;border-radius:30px;background:#9ff0d50b;margin-bottom:20px}.dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}.btn{border:1px solid #a8dff15c;border-radius:14px;padding:13px 19px;background:linear-gradient(120deg,#9beaf0,#b7c3ff);color:#13213e;font-weight:850;font-size:11px;letter-spacing:1.3px;cursor:pointer;transition:.2s;box-shadow:0 8px 26px #8be4ed20}.btn.secondary{background:#ffffff08;color:var(--ink);border-color:var(--line);box-shadow:none}.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;border-color:transparent}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.tiny{font-size:10px;color:#8292b3;line-height:1.6;margin-top:18px}.choice{display:flex;gap:10px;margin:18px 0}.choice .btn{flex:1;min-width:0;padding:17px 8px}.choice .selected{outline:2px solid var(--cyan);background:#b6f2f4;color:#14213e}.sectiontitle{font-size:22px;letter-spacing:1px;margin:0 0 8px}.bodycopy{font-size:12px;color:var(--muted);line-height:1.65}.learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0;text-align:left}.learn{padding:12px;border:1px solid var(--line);border-radius:13px;background:#ffffff07;font-size:11px;color:#dce7ff}.learn b{display:block;color:var(--cyan);font-size:10px;letter-spacing:1px;margin-bottom:4px}.reportgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0;text-align:left}.metric{padding:11px;border-radius:12px;background:#ffffff08;border:1px solid var(--line)}.metric small{display:block;color:#9aabc9;font-size:9px;letter-spacing:.7px}.metric b{font-size:17px;color:#f0f4ff}.reportlist{font-size:11px;text-align:left;color:#c5d2eb;line-height:1.8;margin:12px 0}.reportlist strong{color:var(--cyan)}.roundtable{width:100%;border-collapse:collapse;font-size:10px;margin:12px 0}.roundtable td,.roundtable th{padding:7px 4px;border-bottom:1px solid #ffffff12;text-align:center}.roundtable th{color:var(--cyan);font-weight:700}.roundtable td{color:#d8e2f6}.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}.tag{font-size:9px;padding:6px 9px;border:1px solid var(--line);border-radius:20px;color:#c6d3ec}.settingrow{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:11px;color:#dbe5f9}.settingrow select,.settingrow input{accent-color:#9debf0;background:#172747;color:#eaf1ff;border:1px solid var(--line);padding:7px;border-radius:8px;max-width:145px}
+@media(orientation:landscape){#game{height:min(100%,900px)}.hud{height:62px}#controls{left:24px;bottom:20px;transform:none}.control{width:64px;height:48px}.card{max-width:600px}.reportgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){#app{padding:0}#game{height:100%;border:0;border-radius:0;min-height:0}.hud{height:58px;padding:0 9px}.brand{font-size:8px;letter-spacing:1.2px}.hudright{gap:4px}.pill{padding:6px 7px;font-size:8px}.pill b{font-size:10px}.icon{width:29px;height:29px}.card{padding:22px 18px;border-radius:20px}.sub{font-size:12px}.reportgrid{grid-template-columns:repeat(2,1fr)}#controls{bottom:max(14px,env(safe-area-inset-bottom));gap:12px}.control{width:68px;height:50px}}
+@media(max-height:520px){.card{padding:16px 20px}.hero{font-size:25px}.sub{margin:9px auto 12px}.learn-grid{margin:10px 0}.eyebrow{margin-bottom:7px}}
+
+/* TGKY NEXT-GEN SYSTEMS */
+.ng-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:13px 0}
+.ng-nav button,.ng-chip{border:1px solid rgba(141,233,245,.22);background:rgba(141,233,245,.07);color:#dcecff;border-radius:11px;padding:9px 12px;font-size:10px;letter-spacing:.08em;font-weight:800}
+.ng-nav button:active,.ng-nav button.selected{background:rgba(141,233,245,.19);border-color:#8de9f5}
+.ng-panel{border:1px solid rgba(181,211,255,.15);background:rgba(7,14,34,.34);border-radius:15px;padding:13px;margin:10px 0;text-align:left}
+.ng-panel h3{font-size:11px;letter-spacing:.14em;color:#8de9f5;margin:0 0 10px}
+.ng-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ng-stat{padding:10px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);min-width:0}
+.ng-stat small{display:block;color:#9eafcd;font-size:9px;letter-spacing:.1em}
+.ng-stat b{display:block;color:#f0f6ff;font-size:17px;margin-top:4px;overflow-wrap:anywhere}
+.ng-bar{height:5px;border-radius:9px;background:#273452;overflow:hidden;margin-top:7px}
+.ng-bar i{display:block;height:100%;background:linear-gradient(90deg,#8de9f5,#b8a9ff);border-radius:9px}
+.ng-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}
+.ng-row span:last-child{color:#8de9f5;text-align:right}
+.ng-small{font-size:10px;color:#a5b3cf;line-height:1.55}
+.ng-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.ng-actions .btn{flex:1;min-width:125px}
+.ng-input{width:100%;border:1px solid rgba(141,233,245,.24);background:#101b38;color:#eff7ff;border-radius:10px;padding:11px;font:inherit;margin:6px 0}
+.ng-skill{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;padding:9px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}
+.ng-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+.ng-dots i{display:block;aspect-ratio:1;border-radius:5px;background:#263653}
+.ng-dots i.hot{background:#8de9f5;box-shadow:0 0 10px #8de9f577}
+#ngLive{position:absolute;z-index:4;left:12px;bottom:12px;padding:7px 10px;border:1px solid #8de9f544;border-radius:10px;background:#0c1738cc;color:#dffbff;font-size:9px;letter-spacing:.08em;pointer-events:none;display:none}
+@media(max-width:560px){.ng-grid{gap:6px}.ng-stat{padding:8px}.ng-stat b{font-size:15px}.ng-panel{padding:10px}.ng-nav button{padding:8px;font-size:9px}}
+
+
+#game.ng-contrast{filter:contrast(1.18)}#game.ng-large .hud{font-size:1.12em}
+#game.ng-large .control{min-width:64px;min-height:64px}
+</style></head>
+<body><div id="app"><main id="game"><div class="ambient a"></div><div class="ambient b"></div><canvas id="c"></canvas>
+<header class="hud"><div class="brand">TGKY <span style="opacity:.55">//</span> ADAPTIVE PROTOCOL</div><div class="hudright"><div class="pill">ROUND <b id="round">1/5</b></div><div class="pill">SCORE <b id="score">0</b></div><div class="pill" id="lives">♥♥♥</div><button class="icon" id="sound" title="Sound">♫</button><button class="icon" id="pause" title="Pause">Ⅱ</button></div></header>
+<div id="message"></div><div id="toast"></div><div id="ngLive"></div><div id="controls"><button class="control" id="left" aria-label="Move left">←</button><button class="control" id="right" aria-label="Move right">→</button></div>
+<div id="overlay"><section class="card" id="card"></section></div></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('c'),ctx=canvas.getContext('2d'),game=$('game'),overlay=$('overlay'),card=$('card');
+const STORE='tgky_protocol_v3',base=[1,1.15,1.30,1.50,1.70],names=['LEARNING','ADAPTING','PREDICTING','COUNTERPLAY','PROTOCOL'];
+const defaults={orientation:'portrait',music:false,sound:true,vibration:false,particles:'medium',reducedMotion:false};
+let saved={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){}
+let settings={...defaults,...saved.settings}; if(settings.orientation==='auto')settings.orientation='portrait'; let history=saved.history||{},best=saved.best||0,bestCombo=saved.bestCombo||0,completed=saved.completed||0,achievements=saved.achievements||[],missionProgress=saved.missionProgress||{};
+let W=0,H=0,dpr=1,orientationNow='',raf=0,last=0,run=false,paused=false,screen='intro',audio=null,muted=!settings.sound;
+let stats,roundRows=[],objects=[],particles=[],stars=[],keys={left:false,right:false},player,spawnClock=0,roundClock=0,totalTime=0,gameTime=0,combo=0,comboPeak=0,shield=0,power=null,event=null,eventClock=0,eventDone={},coreCollected=false,toastTimer=0,msgTimer=0,freeze=0,roundStartLives=3,runStarted=0,shake=0;
+const roundNames=['LEARNING','ADAPTING','PREDICTING','COUNTERPLAY','PROTOCOL'];
+function persist(){localStorage.setItem(STORE,JSON.stringify({settings,history,best,bestCombo,completed,achievements,missionProgress}))}
+function resize(){let r=game.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const o=innerWidth>innerHeight?'landscape':'portrait';if(orientationNow&&o!==orientationNow&&run){showMessage('ORIENTATION CHANGED · ADAPTING PROTOCOL');}orientationNow=o;makeStars()}
+addEventListener('resize',resize);resize();
+function makeStars(){stars=Array.from({length:Math.min(95,Math.round(W*H/8500))},()=>({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*1.2,a:.12+Math.random()*.35,phase:Math.random()*7}))}
+function beep(freq=540,dur=.07,type='sine'){if(muted||!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur+.02)}catch(e){}}
+function vibrate(ms=18){if(settings.vibration&&navigator.vibrate)navigator.vibrate(ms)}
+function showMessage(t){let el=$('message');el.textContent=t;el.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>el.style.opacity=0,1500)}
+function toast(t){let el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1300)}
+function setScreen(html,name){screen=name;card.innerHTML=html;overlay.style.display='flex';$('pause').style.display='none';$('controls').style.display='none'}
+function hideScreen(){overlay.style.display='none';$('pause').style.display='';$('controls').style.display='flex'}
+function welcome(){let known=history.runs>0;setScreen(`<div class="eyebrow">ADAPTIVE ENGINE: ONLINE</div><h1 class="hero">THE GAME<br>THAT KNOWS<br><span>YOU</span></h1><p class="sub">It watches your choices.<br>It notices your habits.<br>Then it adapts to you.</p><div class="online"><i class="dot"></i> ${known?'WELCOME BACK · THE PROTOCOL REMEMBERS':'SYSTEM READY · A NEW PROFILE BEGINS'}</div><div class="actions"><button class="btn" id="begin">START THE PROTOCOL</button><button class="btn secondary" id="how">HOW IT WORKS</button></div><p class="tiny">A / D or ← / → · Touch, hold or swipe to move<br>Best score ${best.toLocaleString()} · ${history.runs||0} previous runs</p>`, 'intro');$('begin').onclick=orientationScreen;$('how').onclick=tutorial}
+function orientationScreen(){let chosen=settings.orientation;setScreen(`<div class="eyebrow">PLAYER SETUP · 01</div><h2 class="sectiontitle">HOW DO YOU WANT TO PLAY?</h2><p class="bodycopy">Choose your preferred orientation. The interface can still respond if your device rotates.</p><div class="choice"><button class="btn secondary ${chosen==='portrait'?'selected':''}" data-o="portrait">📱 PORTRAIT</button><button class="btn secondary ${chosen==='landscape'?'selected':''}" data-o="landscape">▰ LANDSCAPE</button></div><p class="tiny" id="pref">PREFERENCE: ${chosen.toUpperCase()}</p><div class="actions" style="margin-top:18px"><button class="btn" id="continue">CONFIRM PREFERENCE</button></div>`, 'orientation');card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{settings.orientation=b.dataset.o;card.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('selected',x===b));$('pref').textContent='PREFERENCE: '+settings.orientation.toUpperCase()});$('continue').onclick=()=>{persist();tutorial()}}
+function tutorial(){setScreen(`<div class="eyebrow">INTELLIGENCE BRIEFING</div><h2 class="sectiontitle">THE PROTOCOL LEARNS</h2><p class="bodycopy">Every meaningful choice becomes part of your player profile.</p><div class="learn-grid"><div class="learn"><b>01 · OBSERVE</b>Movement, direction, reaction speed and accuracy.</div><div class="learn"><b>02 · REMEMBER</b>Misses, combos, risk-taking and power-up use.</div><div class="learn"><b>03 · ADAPT</b>Spawn pace, target mix and personalized counterplay.</div><div class="learn"><b>04 · CHALLENGE</b>Can you become unpredictable enough to beat it?</div></div><p class="bodycopy">Collect green and pink targets. Avoid orange hazards. Cyan and violet objects grant abilities or adaptive bonuses. Missed targets are recorded, not punished with a life loss.</p><div class="actions"><button class="btn" id="launch">ENTER THE PROTOCOL</button><button class="btn ghost" id="back">BACK</button></div>`,'tutorial');$('launch').onclick=start;$('back').onclick=orientationScreen}
+function initialStats(){return{score:0,lives:3,targets:0,missed:0,hazards:0,mistakes:0,reaction:[],targetTimes:[],moveDistance:0,moveTime:0,leftTime:0,rightTime:0,moveSamples:0,aggressive:0,cautious:0,combo:0,comboPeak:0,powerups:0,rounds:0,level:1,fastest:Infinity,perfect:0,success:0,attempts:0,adaptiveWins:0,events:[],survival:0,accuracy:0,finalDifficulty:1,roundRows:[],livesAtStart:3,runId:Date.now()}}
+function start(){stats=initialStats();coreCollected=false;objects=[];particles=[];player={x:.5,y:.83,vx:0,angle:0,trail:[]};round=1;roundClock=0;totalTime=0;spawnClock=.6;combo=0;comboPeak=0;shield=0;power=null;event=null;eventClock=0;eventDone={};freeze=0;runStarted=performance.now();roundStartLives=3;run=true;paused=false;hideScreen();$('pause').textContent='Ⅱ';showMessage('SYSTEM ONLINE · OBSERVING');beep(620,.1);last=performance.now()}
+let round=1,difficulty=1;
+function adapt(){let a=stats.attempts?stats.success/stats.attempts:0.5,react=avg(stats.reaction)||.7,miss=stats.missed/Math.max(1,stats.targets+stats.missed),move=stats.moveSamples?stats.moveDistance/Math.max(.1,stats.moveTime):0;let perf=a*.52+(1-miss)*.25+Math.max(0,Math.min(1,(.85-react)/.7))*.23;let target=base[round-1]*(perf>.78?1.10:perf>.56?1.05:1.015);if(stats.lives===1)target*=.94;return Math.max(base[round-1]*.88,Math.min(base[round-1]*1.14,target))}
+function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
+function spawn(){let level=round,perf=stats.success/Math.max(1,stats.attempts),bias=stats.leftTime>stats.rightTime*1.25?-.18:stats.rightTime>stats.leftTime*1.25?.18:0;let roll=Math.random(),type=roll<.45?'green':roll<.59?'pink':roll<.76?'orange':roll<.88?'cyan':'purple';if(level===1&&type==='orange')type='green';if(level===1&&type==='purple')type='green';if(level===2&&type==='purple')type='green';let lane=Math.max(.07,Math.min(.93,.08+Math.random()*.84+(level>=4?bias:0)));let speed=(.19+Math.random()*.075+(level-1)*.045)*difficulty;let o={x:lane,y:.04,size:type==='pink'?14: type==='orange'?15:13,type,speed,rot:Math.random()*6.28,spin:(Math.random()-.5)*1.5,vx:level>=3?(Math.random()-.5)*.035:0,vy:0,age:0,telegraph:false};if(type==='purple'){o.speed*=.92;o.vx=stats.leftTime>stats.rightTime?-.025:.025}if(level>=3&&Math.random()<.18)o.vx+=(Math.random()-.5)*.06;objects.push(o)}
+function burst(x,y,color,n=12){if(settings.particles==='low')n=Math.ceil(n*.3);if(settings.particles==='medium')n=Math.ceil(n*.65);for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=.04+Math.random()*.15;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55+Math.random()*.45,color,size:1+Math.random()*2})}}
+function addScore(n){let mult=1+(combo>=10?4:combo>=6?2:combo>=3?1:0);if(power==='multiplier')mult*=2;stats.score+=Math.round(n*mult);$('score').textContent=Math.floor(stats.score)}
+function collect(o){if(o.type==='core'){coreCollected=true;stats.adaptiveWins++;showMessage('PROTOCOL CORE DEFEATED · PATTERN BROKEN')}stats.targets++;stats.success++;stats.attempts++;stats.reaction.push(Math.min(2,o.age));stats.fastest=Math.min(stats.fastest,o.age);combo++;stats.combo=combo;comboPeak=Math.max(comboPeak,combo);stats.comboPeak=comboPeak;let points=o.type==='pink'?25:o.type==='purple'?20:o.type==='core'?100:10;addScore(points);burst(o.x,o.y,o.type==='pink'?'#f4a9d5':o.type==='purple'?'#c3a5ff':'#9df0d5',18);beep(720+Math.min(combo,10)*35,.07);if(combo===3||combo===6||combo===10)showMessage('COMBO x'+(combo===3?2:combo===6?3:5));else if(stats.targets===1)showMessage('FIRST CONTACT · PATTERN LOGGED');if(o.type==='cyan'||o.type==='purple')activatePower(o.type==='cyan'?['freeze','magnet','shield','multiplier','slow'][Math.floor(Math.random()*5)]:'magnet');missionCheck();updateHud()}
+function activatePower(p){power=p;stats.powerups++;if(p==='shield')shield=1;else if(p==='freeze')freeze=4.5;else if(p==='slow')freeze=3;else if(p==='magnet')freeze=5;else if(p==='multiplier')freeze=5;toast(({freeze:'TIME FREEZE',magnet:'MAGNET FIELD',shield:'SHIELD ONLINE',multiplier:'SCORE ×2',slow:'SLOW MOTION'})[p]);beep(980,.16,'triangle');missionCheck()}
+function hit(){if(shield){shield=0;burst(player.x,.83,'#9debf0',20);showMessage('SHIELD ABSORBED IMPACT');beep(420,.12);return}stats.lives--;stats.hazards++;stats.mistakes++;combo=0;shake=.22;burst(player.x,.83,'#f4a9d5',24);beep(140,.18,'sawtooth');vibrate(35);showMessage('CORE IMPACT · '+stats.lives+' LIVES');updateHud();if(stats.lives<=0)finish(false)}
+function updateHud(){$('round').textContent=round+'/5';$('score').textContent=Math.floor(stats.score).toLocaleString();$('lives').textContent='♥'.repeat(stats.lives)+'♡'.repeat(3-stats.lives)}
+function messageAdaptive(){if(stats.targets===5)showMessage('PATTERN DETECTED · LEARNING');if(stats.targets===10&&stats.leftTime>stats.rightTime*1.35)showMessage('YOU PREFER THE LEFT SIDE.');if(stats.targets===15&&avg(stats.reaction)<.48)showMessage("YOU'RE GETTING FASTER.");if(round===4&&stats.leftTime>stats.rightTime*1.4)showMessage('ADAPTATION REQUIRED · RIGHT SIDE');}
+function missionCheck(){let m=[['Collect 20 targets',stats.targets>=20],['Reach combo x10',comboPeak>=10],['Collect 3 power-ups',stats.powerups>=3],['Complete a level without losing a life',stats.perfect>0],['Reach 80% accuracy',stats.attempts>0&&stats.success/stats.attempts>=.8]];m.forEach((x,i)=>{if(x[1]&&!missionProgress[i]){missionProgress[i]=true;addScore(75);toast('MISSION COMPLETE · +75');persist()}})}
+function triggerEvent(){let pool=['MIRROR MODE','PREDICTION MODE','FOCUS MODE','MEMORY TEST','ADAPTIVE OVERRIDE'];if(round<3||Math.random()>.24||eventDone[round])return;event=pool[(round+stats.targets)%pool.length];eventClock=5;eventDone[round]=true;stats.events.push(event);showMessage(event+' · 5 SEC');beep(800,.2,'triangle')}
+function finish(won){run=false;paused=false;stats.survival=totalTime;stats.rounds=won?5:round-1;stats.finalDifficulty=difficulty;stats.accuracy=stats.attempts?stats.success/stats.attempts:0;let r=rating();best=Math.max(best,Math.floor(stats.score));bestCombo=Math.max(bestCombo,comboPeak);completed=Math.max(completed,won?5:round-1);history.runs=(history.runs||0)+1;history.last={accuracy:stats.accuracy,reaction:avg(stats.reaction),score:stats.score,level:round};if(won)unlock('SURVIVOR');if(stats.perfect)unlock('PERFECT RUN');if(comboPeak>=10)unlock('COMBO MASTER');if(stats.adaptiveWins)unlock('UNPREDICTABLE');if(difficulty>=base[4]*1.08)unlock('ADAPTIVE MASTER');if(stats.targets)unlock('FIRST CONTACT');persist();beep(won?1000:180,.25,won?'sine':'triangle');report(won,r)}
+function unlock(n){if(!achievements.includes(n))achievements.push(n)}
+function rating(){let a=stats.accuracy,rt=avg(stats.reaction)||1,score=stats.score,level=round;let v=a*.42+Math.max(0,1-rt/1.3)*.23+Math.min(1,comboPeak/12)*.15+Math.min(1,level/5)*.12+Math.min(1,stats.targets/45)*.08;return v>.9?'S+':v>.82?'S':v>.70?'A':v>.57?'B':v>.4?'C':'D'}
+function style(){let l=stats.leftTime,r=stats.rightTime,acc=stats.accuracy,rt=avg(stats.reaction)||1;return{play:l>r*1.35?'Left-biased':r>l*1.35?'Right-biased':'Balanced',type:stats.targets>0&&stats.hazards/Math.max(1,stats.targets)>.23?'Aggressive':acc>.8?'Precise':stats.hazards===0?'Calm':'Balanced',reaction:rt<.32?'Exceptional':rt<.5?'Fast':rt<.8?'Average':'Slow',accuracy:acc>.9?'Excellent':acc>.75?'High':acc>.5?'Medium':'Low',risk:stats.hazards>=3?'High':stats.hazards>=1?'Medium':'Low',adapt:stats.adaptiveWins>=2?'Exceptional':stats.accuracy>.8&&stats.rounds>=3?'Excellent':stats.rounds>=2?'Good':'Developing'}}
+function report(won,grade){let rt=avg(stats.reaction),s=style(),observations=[];if(stats.leftTime>stats.rightTime*1.35)observations.push('You spent more active movement time on the left.');else if(stats.rightTime>stats.leftTime*1.35)observations.push('You spent more active movement time on the right.');else observations.push('Your movement time was relatively balanced.');if(stats.reaction.length>=3)observations.push(rt<.5?'Your recorded reactions became a strength.':'Your reaction times left room for quicker decisions.');if(comboPeak>=6)observations.push('You built and sustained a meaningful combo.');if(stats.hazards===0)observations.push('You avoided every recorded hazard.');else observations.push('Hazard collisions reset your combo, so caution may help.');if(stats.accuracy>.8)observations.push('Your successful-action rate was consistently strong.');setScreen(`<div class="eyebrow">${won?'PROTOCOL COMPLETE':'RUN ANALYSIS · SESSION ENDED'}</div><h2 class="sectiontitle">${won?'THE PROTOCOL LEARNED YOUR STYLE.':'THE PROTOCOL IS STILL LEARNING.'}</h2><p class="bodycopy">FINAL SCORE · <strong style="color:var(--cyan)">${Math.floor(stats.score).toLocaleString()}</strong> &nbsp; RATING · <strong>${grade}</strong></p><div class="reportgrid">${metric('ACCURACY',(stats.accuracy*100).toFixed(1)+'%')}${metric('AVG REACTION',rt?rt.toFixed(2)+'s':'—')}${metric('BEST COMBO','×'+comboPeak)}${metric('TARGETS',stats.targets)}${metric('MISSED',stats.missed)}${metric('HAZARDS HIT',stats.hazards)}${metric('POWER-UPS',stats.powerups)}${metric('SURVIVAL',stats.survival.toFixed(1)+'s')}${metric('ROUNDS',stats.rounds+'/5')}${metric('FINAL DIFFICULTY',difficulty.toFixed(2)+'×')}${metric('FASTEST',stats.fastest<Infinity?stats.fastest.toFixed(2)+'s':'—')}${metric('HIGH SCORE',best.toLocaleString())}</div><div class="reportlist"><strong>PLAYER PROFILE</strong><br>Play style: ${s.type} · Reaction: ${s.reaction}<br>Accuracy: ${s.accuracy} · Risk: ${s.risk}<br>Movement: ${s.play} · Adaptability: ${s.adapt}<br><br><strong>WHAT THE PROTOCOL LEARNED</strong><br>${observations.map(x=>'• '+x).join('<br>')}<br><br><strong>ADAPTIVE READOUT</strong><br>Success rate ${(stats.accuracy*100).toFixed(0)}% · ${stats.events.length?stats.events.join(', '):'No rare events triggered'}.</div><table class="roundtable"><thead><tr><th>ROUND</th><th>SCORE</th><th>ACC.</th><th>AVG SPEED</th><th>MISTAKES</th></tr></thead><tbody>${stats.roundRows.map(x=>`<tr><td>${x.round}</td><td>${x.score}</td><td>${x.acc}%</td><td>${x.speed}</td><td>${x.mistakes}</td></tr>`).join('')||'<tr><td colspan="5">No round completed</td></tr>'}</tbody></table><p class="bodycopy">${s.play==='Balanced'?'YOUR PATTERN WAS DIFFICULT TO PREDICT.':s.play+' movement appeared in your run.'} CAN YOU FOOL THE PROTOCOL NEXT TIME?</p><div class="actions"><button class="btn" id="again">PLAY AGAIN</button><button class="btn secondary" id="analysis">VIEW FULL ANALYSIS</button><button class="btn ghost" id="menu">MAIN MENU</button></div>`, 'report');$('again').onclick=()=>{orientationScreen()};$('menu').onclick=welcome;$('analysis').onclick=()=>fullAnalysis(won,grade,observations,s)}
+function metric(k,v){return `<div class="metric"><small>${k}</small><b>${v}</b></div>`}
+function fullAnalysis(won,grade,obs,s){setScreen(`<div class="eyebrow">TGKY · PLAYER DOSSIER</div><h2 class="sectiontitle">FULL PERFORMANCE ANALYSIS</h2><div class="reportlist"><strong>SESSION</strong><br>Rating ${grade} · ${won?'Protocol complete':'Session ended'} · ${stats.survival.toFixed(1)} seconds<br><br><strong>BEHAVIOR SIGNALS</strong><br>Left movement ${(stats.leftTime).toFixed(1)}s · Right movement ${stats.rightTime.toFixed(1)}s<br>Successful actions ${stats.success} · Attempts ${stats.attempts}<br>Movement samples ${stats.moveSamples} · Movement distance ${stats.moveDistance.toFixed(2)}<br>Average reaction ${avg(stats.reaction)?avg(stats.reaction).toFixed(3)+'s':'No reaction samples'}<br>Power-ups ${stats.powerups} · Adaptive events ${stats.events.length}<br><br><strong>OBSERVATIONS</strong><br>${obs.map(x=>'• '+x).join('<br>')}<br><br><strong>MISSIONS</strong><br>Collect 20 targets · ${stats.targets}/20<br>Combo x10 · ${comboPeak>=10?'Complete':'Incomplete'}<br>Collect 3 power-ups · ${stats.powerups}/3<br>80% accuracy · ${(stats.accuracy*100).toFixed(1)}%<br><br><strong>ACHIEVEMENTS</strong><br>${achievements.length?achievements.join(' · '):'No achievements unlocked yet.'}</div><div class="actions"><button class="btn" id="backreport">BACK TO REPORT</button></div>`, 'analysis');$('backreport').onclick=()=>report(won,grade)}
+function pauseScreen(){paused=true;setScreen(`<div class="eyebrow">SESSION SUSPENDED</div><h2 class="sectiontitle">PAUSED</h2><p class="sub">The protocol is holding your place. All gameplay motion is frozen.</p><div class="actions"><button class="btn" id="resume">RESUME</button><button class="btn secondary" id="restart">RESTART</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn ghost" id="home">MAIN MENU</button></div>`, 'pause');$('resume').onclick=()=>{paused=false;hideScreen();last=performance.now()};$('restart').onclick=start;$('settings').onclick=()=>settingsScreen(true);$('home').onclick=()=>{run=false;paused=false;welcome()}}
+function settingsScreen(fromPause=false){setScreen(`<div class="eyebrow">PERSONALIZATION</div><h2 class="sectiontitle">SETTINGS</h2><div class="settingrow">Display mode <select id="setorientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div><div class="settingrow">Sound effects <input id="setsound" type="checkbox"></div><div class="settingrow">Music ambience <input id="setmusic" type="checkbox"></div><div class="settingrow">Vibration <input id="setvibe" type="checkbox"></div><div class="settingrow">Particle quality <select id="setparticles"><option>low</option><option>medium</option><option>high</option></select></div><div class="settingrow">Reduced motion <input id="setmotion" type="checkbox"></div><div class="actions" style="margin-top:18px"><button class="btn" id="saveSettings">SAVE SETTINGS</button><button class="btn ghost" id="cancelSettings">BACK</button></div>`, 'settings');$('setorientation').value=settings.orientation;$('setsound').checked=settings.sound;$('setmusic').checked=settings.music;$('setvibe').checked=settings.vibration;$('setparticles').value=settings.particles;$('setmotion').checked=settings.reducedMotion;$('saveSettings').onclick=()=>{settings={orientation:$('setorientation').value,sound:$('setsound').checked,music:$('setmusic').checked,vibration:$('setvibe').checked,particles:$('setparticles').value,reducedMotion:$('setmotion').checked};muted=!settings.sound;persist();toast('PREFERENCES SAVED');fromPause?pauseScreen():welcome()};$('cancelSettings').onclick=()=>fromPause?pauseScreen():welcome()}
+$('pause').onclick=()=>{if(run&&!paused)pauseScreen()};$('sound').onclick=()=>{settings.sound=!settings.sound;muted=!settings.sound;$('sound').textContent=settings.sound?'♫':'×';persist();toast(settings.sound?'SOUND ON':'SOUND OFF')};
+function bindHold(el,dir){let on=e=>{e.preventDefault();keys[dir]=true;el.setPointerCapture?.(e.pointerId)},off=e=>{e.preventDefault();keys[dir]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,off))}
+bindHold($('left'),'left');bindHold($('right'),'right');
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key===' '&&run&&!paused)pauseScreen()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false});
+let touchX=null;canvas.addEventListener('pointerdown',e=>{if(!run||paused)return;touchX=e.clientX});canvas.addEventListener('pointermove',e=>{if(touchX===null||!run||paused)return;let dx=e.clientX-touchX;if(Math.abs(dx)>8){keys.left=dx<0;keys.right=dx>0;touchX=e.clientX}});['pointerup','pointercancel','pointerleave'].forEach(n=>canvas.addEventListener(n,()=>{touchX=null;keys.left=false;keys.right=false}));
+function update(dt){if(!run||paused)return;totalTime+=dt;roundClock+=dt;stats.survival=totalTime;stats.moveTime+=dt;if(keys.left)stats.leftTime+=dt;if(keys.right)stats.rightTime+=dt;let dir=(keys.right?1:0)-(keys.left?1:0);player.vx+=(dir*.72-player.vx)*Math.min(1,dt*7);let old=player.x;player.x=Math.max(.045,Math.min(.955,player.x+player.vx*dt));let dx=Math.abs(player.x-old);if(dx>.0005){stats.moveDistance+=dx;stats.moveSamples++}player.angle+=(player.vx*2-player.angle)*Math.min(1,dt*5);player.trail.push({x:player.x,y:.83,life:.3});if(player.trail.length>8)player.trail.shift();
+let slow=freeze>0; if(freeze>0)freeze=Math.max(0,freeze-dt);let timeScale=slow?(.42):1;if(power==='magnet'&&freeze>0){objects.forEach(o=>{if(o.type!=='orange'&&Math.abs(o.y-.83)<.28)o.x+=(player.x-o.x)*dt*.6})}
+let perf=stats.attempts?stats.success/stats.attempts:.5;difficulty+=(adapt()-difficulty)*Math.min(1,dt*.08);spawnClock-=dt;if(spawnClock<=0){let rate=Math.max(.38,.95-(round-1)*.105-(perf>.8?.08:0));spawnClock=rate*(.9+Math.random()*.2);if(objects.length<Math.min(8,3+round))spawn()}
+if(event){eventClock-=dt;if(event==='MIRROR MODE'){dir=-dir;player.vx+=(dir*.6-player.vx)*dt*2}if(event==='FOCUS MODE')objects=objects.filter(o=>o.type==='green'||o.type==='pink'||o.type==='orange');if(eventClock<=0){event=null;showMessage('EVENT COMPLETE')}}
+let collided=[];for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.age+=dt;o.y+=o.speed*timeScale*dt;o.x+=o.vx*timeScale*dt;if(o.x<.05||o.x>.95)o.vx*=-1;o.rot+=o.spin*dt;let dx=(o.x-player.x)*W,dy=(o.y-.83)*H,dist=Math.hypot(dx,dy);if(dist<Math.max(17,o.size+12)){if(o.type==='orange')hit();else collect(o);objects.splice(i,1);continue}if(o.y>1.02){if(o.type==='green'||o.type==='pink'||o.type==='purple'||o.type==='core'){stats.missed++;stats.attempts++;stats.mistakes++;combo=0}objects.splice(i,1)}}
+if(round<5&&roundClock>=22){stats.roundRows.push({round,score:Math.floor(stats.score),acc:(stats.attempts?100*stats.success/stats.attempts:0).toFixed(0),speed:avg(stats.reaction)?avg(stats.reaction).toFixed(2)+'s':'—',mistakes:stats.mistakes});if(stats.lives===roundStartLives)stats.perfect++;round++;stats.rounds=round-1;roundClock=0;roundStartLives=stats.lives;objects=[];difficulty=base[round-1];showMessage('LEVEL COMPLETE · PERFORMANCE ANALYZED');beep(760,.16);setTimeout(()=>{if(run)showMessage('ROUND '+round+'/5 · '+roundNames[round-1])},900);if(round===5){let preferred=stats.leftTime>stats.rightTime*1.2?.78:stats.rightTime>stats.leftTime*1.2?.22:.5;objects.push({x:preferred,y:.17,size:25,type:'core',speed:.115,rot:0,spin:.45,vx:preferred>.5?-.018:.018,age:0});showMessage('PROTOCOL CORE ONLINE · THE CORE KNOWS');triggerEvent()}}
+if(round===5&&roundClock>=26){stats.roundRows.push({round,score:Math.floor(stats.score),acc:(stats.attempts?100*stats.success/stats.attempts:0).toFixed(0),speed:avg(stats.reaction)?avg(stats.reaction).toFixed(2)+'s':'—',mistakes:stats.mistakes});finish(coreCollected)}
+for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt*.45;p.y+=p.vy*dt*.45;p.life-=dt*1.3;if(p.life<=0)particles.splice(i,1)}if(shake>0)shake=Math.max(0,shake-dt);updateHud();messageAdaptive()}
+function draw(t){ctx.clearRect(0,0,W,H);let sh=shake>0&&!settings.reducedMotion?Math.sin(t*.08)*shake*10:0;ctx.save();ctx.translate(sh,0);
+let g=ctx.createRadialGradient(W*.5,H*.38,5,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'rgba(125,165,255,.055)');g.addColorStop(1,'rgba(6,12,31,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+stars.forEach(s=>{ctx.globalAlpha=s.a*(.75+.25*Math.sin(t*.0005+s.phase));ctx.fillStyle='#d4edff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ctx.strokeStyle='rgba(166,199,255,.065)';ctx.lineWidth=1;let top=70;for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,H);ctx.stroke()}for(let y=top;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+let floor=ctx.createLinearGradient(0,H*.82,0,H);floor.addColorStop(0,'rgba(126,223,239,.08)');floor.addColorStop(1,'rgba(126,223,239,0)');ctx.fillStyle=floor;ctx.fillRect(0,H*.82,W,H*.18);
+objects.forEach(o=>{let x=o.x*W,y=o.y*H,s=o.size,c=({green:'#a9f1d3',pink:'#f3a8d2',orange:'#ffc38e',cyan:'#8de9f5',purple:'#bba9ff'})[o.type];ctx.save();ctx.translate(x,y);ctx.rotate(o.rot);ctx.shadowBlur=16;ctx.shadowColor=c;ctx.fillStyle=c;ctx.beginPath();if(o.type==='core'){ctx.arc(0,0,s,0,Math.PI*2);ctx.strokeStyle='#bba9ff';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(0,0,s*.55,0,Math.PI*2)}else if(o.type==='pink'){ctx.moveTo(0,-s);ctx.lineTo(s*.8,0);ctx.lineTo(0,s);ctx.lineTo(-s*.8,0)}else if(o.type==='orange'){ctx.moveTo(0,-s);ctx.lineTo(s, s*.8);ctx.lineTo(-s,s*.8)}else if(o.type==='cyan'){ctx.arc(0,0,s*.75,0,Math.PI*2)}else{(ctx.roundRect?ctx.roundRect(-s*.65,-s*.65,s*1.3,s*1.3,5):ctx.rect(-s*.65,-s*.65,s*1.3,s*1.3))}ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#213252';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({green:'+',pink:'25',orange:'!',cyan:'✦',purple:'?',core:'CORE'})[o.type],0,0);ctx.restore()});
+if(player){
+player.trail.forEach(p=>{ctx.globalAlpha=p.life*.3;ctx.fillStyle='#9cebf1';ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+let px=player.x*W,py=.83*H;ctx.save();ctx.translate(px,py);ctx.rotate(player.angle*.12);ctx.shadowBlur=28;ctx.shadowColor='#8de9f5';let pg=ctx.createLinearGradient(-12,-12,14,14);pg.addColorStop(0,'#e6ffff');pg.addColorStop(.45,'#8de9f5');pg.addColorStop(1,'#b5a7ff');ctx.fillStyle=pg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-12,-12,24,24,8);else ctx.rect(-12,-12,24,24);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#27405c';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-5,-2,10,4,2);else ctx.rect(-5,-2,10,4);ctx.fill();ctx.restore();
+}
+particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ctx.strokeStyle='rgba(141,233,245,.25)';ctx.beginPath();ctx.moveTo(18,H-12);ctx.lineTo(W-18,H-12);ctx.stroke();ctx.restore();
+if(!settings.reducedMotion){ctx.fillStyle='rgba(210,235,255,.08)';ctx.fillRect(0,(t*.018)%(H+2)-1,W,1)}
+}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw(t);raf=requestAnimationFrame(loop)}
+
+// ───────────────── TGKY // NEXT-GEN ADAPTIVE LAYER ─────────────────
+const NG_KEY='tgky_nextgen_local_v1';
+let ng={sessions:[],twin:{reaction:0,accuracy:0,speed:0,risk:0,consistency:0,movement:0,predictability:0,recovery:0,adaptability:0},
+ totalPlay:0,totalTargets:0,totalHazards:0,totalCombos:0,totalPerfect:0,totalMistakes:0,totalMisses:0,totalPowerups:0,totalXP:0,
+ achievements:[],badges:[],titles:[],activeTitle:'FIRST RESPONDER',personality:'CALM',season:1,clutchSuccess:0,clutchFails:0,patternsBroken:0,events:0,challengeWins:0,runSeed:'',training:[],timeline:[],lastGoal:'Improve precision',settings:{quality:'AUTO',largeUI:false,highContrast:false,colorShapes:true,reducedFlashing:false,leftHanded:false,spatialSound:false,stream:false},collections:['ORIGIN'],friends:[],ghosts:[],lastSeen:0};
+try{const x=JSON.parse(localStorage.getItem(NG_KEY)||'null');if(x)ng={...ng,...x,twin:{...ng.twin,...x.twin},settings:{...ng.settings,...x.settings}};
+// Migration: old builds incorrectly initialized every unplayed skill at 50.
+// Reset only untouched profiles; preserve any profile with recorded sessions or gameplay totals.
+if(ng.sessions.length===0 && (ng.totalPlay||0)===0 && Object.values(ng.twin).every(v=>Number(v)===50)){
+  Object.keys(ng.twin).forEach(k=>ng.twin[k]=0);
+  localStorage.setItem(NG_KEY,JSON.stringify(ng));
+}
+}catch(e){}
+function ngSave(){try{localStorage.setItem(NG_KEY,JSON.stringify(ng))}catch(e){toast('LOCAL STORAGE FULL · EXPORT PROFILE')}} 
+function ngAvg(a){return a&&a.length?a.reduce((p,c)=>p+c,0)/a.length:0}
+function ngClamp(n){return Math.max(0,Math.min(100,Math.round(n)))}
+function ngMaster(v){return v>=90?'MASTER':v>=78?'EXPERT':v>=64?'ADVANCED':v>=48?'SKILLED':v>=30?'LEARNER':'NOVICE'}
+function ngTwin(){return ng.twin}
+function ngEvent(t){ng.timeline.push({t:totalTime||0,label:t});if(ng.timeline.length>35)ng.timeline.shift()}
+function ngPersonality(){let t=ng.twin;if(t.accuracy<38||t.recovery<35)return'MENTOR';if(t.predictability<30&&t.adaptability>65)return'MYSTERY';if(t.accuracy>82&&t.reaction>75)return'CHALLENGER';if(t.predictability>72)return'STRATEGIST';if(ng.sessions.length%3===2)return'CURIOUS';return'CALM'}
+function ngStory(){let n=ng.sessions.length;return n>=20?'You are no longer behaving as predicted.':n>=10?'Unexpected strategy detected.':n>=5?'Behavior patterns becoming predictable.':n>=1?'Protocol is learning your decision signature.':'Protocol initialized.'}
+function ngPlan(){let t=ng.twin,weak=[['Reaction Lab',t.reaction],['Precision Lab',t.accuracy],['Speed Lab',t.speed],['Movement Lab',t.movement],['Recovery Lab',t.recovery],['Risk Lab',t.risk],['Memory Lab',t.consistency]].sort((a,b)=>a[1]-b[1]);return [weak[0][0],weak[1][0],weak[2][0],'Pattern challenge','Recovery Lab']}
+function ngSkillRows(){return Object.entries(ng.twin).map(([k,v])=>`<div class="ng-skill"><span>${k.toUpperCase()} <small style="color:#8fa2c3">· ${ngMaster(v)}</small><div class="ng-bar"><i style="width:${v}%"></i></div></span><b>${Math.round(v)}</b></div>`).join('')}
+function ngMetric(k,v){return `<div class="ng-stat"><small>${k}</small><b>${v}</b></div>`}
+function ngButton(label,fn,cls=''){return `<button class="ng-chip ${cls}" data-ng="${label}">${label}</button>`}
+function ngBindButtons(){card.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>ngRoute(b.dataset.ng))}
+function ngNav(){return `<div class="ng-nav">${['PLAY','DIGITAL TWIN','TRAINING','PRACTICE LABS','COLLECTION','SETTINGS'].map(x=>`<button data-ng="${x}">${x}</button>`).join('')}</div>`}
+function ngWelcome(){
+ let n=ng.sessions.length,lastRun=ng.sessions[n-1],greeting=n?'WELCOME BACK':'SYSTEM READY';
+ setScreen(`<div class="eyebrow">TGKY // NEXT-GEN ADAPTIVE PROTOCOL</div><h1 class="hero">THE GAME<br>THAT KNOWS<br><span>YOU</span></h1><p class="sub">A game that doesn't just have levels.<br>It evolves with the player.</p><div class="online"><i class="dot"></i> ${greeting} · ${ngStory()}</div>
+ ${n?`<div class="ng-grid">${ngMetric('PREVIOUS SCORE',Math.floor(lastRun.score).toLocaleString())}${ngMetric('CURRENT SKILL',ngMaster((ng.twin.reaction+ng.twin.accuracy+ng.twin.adaptability)/3))}</div><p class="ng-small">IMPROVEMENT GOAL · ${ng.lastGoal}</p>`:''}
+ <div class="actions"><button class="btn" id="begin">PLAY NOW</button><button class="btn secondary" id="how">BRIEFING</button></div>${ngNav()}<p class="tiny">OFFLINE-FIRST · LOCAL PLAYER MEMORY · BEST ${best.toLocaleString()} · ${n} SESSIONS</p>`, 'intro');
+ $('begin').onclick=ngLaunch;$('how').onclick=tutorial;ngBindButtons();
+}
+function ngRoute(route){
+ if(route==='PLAY'){ngLaunch();return}
+ if(route==='DIGITAL TWIN'){ngTwinScreen();return}
+ if(route==='SKILL TREE'){ngSkills();return}
+ if(route==='TRAINING'){ngTraining();return}
+ if(route==='PRACTICE LABS'){ngLabs();return}
+ if(route==='COLLECTION'){ngCollection();return}
+ if(route==='STATISTICS'){ngStatistics();return}
+ if(route==='SETTINGS'){ngSettings();return}
+ if(route==='EXPORT / IMPORT'){ngData();return}
+}
+function ngLaunch(){orientationScreen();const old=$('continue').onclick;$('continue').onclick=()=>{persist();ngChooseMode()}}
+function ngChooseMode(){
+ setScreen(`<div class="eyebrow">SESSION CONFIGURATION</div><h2 class="sectiontitle">CHOOSE YOUR PROTOCOL</h2><p class="bodycopy">The same core game, tuned to your session.</p><div class="ng-grid">${[['QUICK RUN','2 MINUTES'],['STANDARD','5 MINUTES'],['LONG RUN','10 MINUTES'],['ENDLESS','UNTIL DEFEAT']].map(x=>`<button class="ng-chip" data-duration="${x[0]}"><b>${x[0]}</b><br>${x[1]}</button>`).join('')}</div><div class="ng-panel"><h3>ADAPTIVE PERSONALITY · ${ngPersonality()}</h3><p class="ng-small">${({CALM:'Gentle and analytical.',CURIOUS:'Experiments with new patterns.',CHALLENGER:'Pushes skilled players.',STRATEGIST:'Uses counter-patterns.',MENTOR:'Helps struggling players.',MYSTERY:'Unusual, fair challenges.'})[ngPersonality()]}</p></div><div class="actions"><button class="btn ghost" id="ngBack">BACK</button></div>`, 'mode');
+ card.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>{window.ngDuration=b.dataset.duration;start();ngEvent('Protocol initialized');$('ngLive').style.display='block';$('ngLive').textContent='AI DIRECTOR · '+ngPersonality()+' · '+window.ngDuration});
+ $('ngBack').onclick=ngWelcome;
+}
+function ngTwinScreen(){
+ let t=ng.twin;
+ setScreen(`<div class="eyebrow">LOCAL PLAYER MODEL</div><h2 class="sectiontitle">YOUR DIGITAL TWIN</h2><p class="bodycopy">An evolving estimate built from gameplay behavior—not personal data.</p><div class="ng-grid">${Object.entries(t).map(([k,v])=>ngMetric(k.toUpperCase(),Math.round(v)+'/100 · '+ngMaster(v))).join('')}</div><div class="ng-panel"><h3>PROTOCOL COMPATIBILITY · ${Math.round((t.adaptability+t.consistency+t.recovery)/3)}%</h3><div class="ng-bar"><i style="width:${(t.adaptability+t.consistency+t.recovery)/3}%"></i></div><p class="ng-small">PLAY STYLE · ${t.risk>68?'AGGRESSIVE':t.risk<35?'CAUTIOUS':'BALANCED'} · PREDICTABILITY ${Math.round(t.predictability)}%</p></div><p class="ng-small">${ngStory()}</p><div class="actions"><button class="btn" id="ngBack">BACK TO PROTOCOL</button></div>`,'twin');$('ngBack').onclick=ngWelcome;
+}
+function ngSkills(){
+ setScreen(`<div class="eyebrow">ABILITY RECORD · NO ARTIFICIAL POWER</div><h2 class="sectiontitle">SKILL TREE</h2><p class="bodycopy">Skills begin at 0 and grow after completed game sessions. Each player profile is saved separately on this device and browser. Badges reflect demonstrated ability; they never boost player power.</p><div class="ng-panel">${ngSkillRows()}</div>
+ <div class="ng-panel"><h3>LAST SESSION · SKILL PROGRESS</h3>
+ ${ng.lastSkillReport?Object.entries(ng.lastSkillReport.skills).map(([k,v])=>`<div class="ng-row"><span>${k.toUpperCase()} · LV ${v.level}${v.increased?' ▲':''}</span><span>${Math.round(v.previous)} → ${Math.round(v.current)} · +${v.xp} XP · ${v.progress}%</span></div>`).join(''):'Complete a game session to see previous values, new values, XP and level progress.'}
+ </div><div class="ng-panel"><h3>MASTERY BADGES</h3><p class="ng-small">${ng.badges.length?ng.badges.join(' · '):'Play sessions to earn verified skill badges.'}</p></div><div class="actions"><button class="btn" id="ngBack">BACK</button></div>`,'skills');$('ngBack').onclick=ngWelcome;
+}
+function ngTraining(){
+ let p=ngPlan();ng.training=p;
+ setScreen(`<div class="eyebrow">PERSONAL TRAINING PROGRAM</div><h2 class="sectiontitle">TODAY'S TRAINING</h2><p class="bodycopy">Prioritized from your current Digital Twin weaknesses.</p><div class="ng-panel">${p.map((x,i)=>`<div class="ng-row"><span>${i+1}. ${x}</span><span>${i===3?'Pattern × 1':'Drill × 1'}</span></div>`).join('')}</div><p class="ng-small">Practice results do not affect your main score or competitive run history.</p><div class="actions"><button class="btn" id="ngStartLab">START FIRST DRILL</button><button class="btn ghost" id="ngBack">BACK</button></div>`,'training');$('ngStartLab').onclick=()=>ngStartPractice(p[0]);$('ngBack').onclick=ngWelcome;
+}
+function ngLabs(){
+ let labs=['Reaction Lab','Precision Lab','Speed Lab','Memory Lab','Movement Lab','Recovery Lab','Risk Lab'];
+ setScreen(`<div class="eyebrow">SAFE EXPERIMENTATION · UNRANKED</div><h2 class="sectiontitle">ADAPTIVE PRACTICE LAB</h2><p class="bodycopy">Repeat a single skill without changing your main score.</p><div class="ng-grid">${labs.map(x=>`<button class="ng-chip" data-lab="${x}">${x.toUpperCase()}</button>`).join('')}</div><div class="actions"><button class="btn ghost" id="ngBack">BACK</button></div>`,'labs');card.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>ngStartPractice(b.dataset.lab));$('ngBack').onclick=ngWelcome;
+}
+function ngStartPractice(lab){
+ setScreen(`<div class="eyebrow">PRACTICE · UNRANKED</div><h2 class="sectiontitle">${lab.toUpperCase()}</h2><p class="bodycopy">Focus drill ready. This is a guided practice target, not a scored run.</p><div class="ng-panel"><h3>DRILL OBJECTIVE</h3><p class="ng-small">${lab==='Reaction Lab'?'React to the first target as quickly as possible.':lab==='Precision Lab'?'Choose safe targets and avoid hazards.':lab==='Movement Lab'?'Move deliberately across all three lanes.':'Build consistency over repeated decisions.'}</p></div><div class="actions"><button class="btn" id="ngPracticeStart">START CORE GAME · PRACTICE</button><button class="btn ghost" id="ngBack">BACK</button></div>`,'practice');$('ngPracticeStart').onclick=()=>{window.ngPractice=lab;start();toast('PRACTICE MODE · MAIN RECORDS PROTECTED')};$('ngBack').onclick=ngLabs;
+}
+function ngCollection(){
+ let titles=['FIRST RESPONDER','SPEED SEEKER','PRECISIONIST','RISK MASTER','PATTERN BREAKER','ADAPTIVE MIND','PROTOCOL MASTER'];
+ setScreen(`<div class="eyebrow">LOCAL UNLOCKS · PROTOCOL SEASON 01</div><h2 class="sectiontitle">COLLECTION</h2><div class="ng-panel"><h3>DISPLAY TITLE</h3><select id="ngTitle" class="ng-input">${titles.map(t=>`<option ${ng.activeTitle===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="ng-panel"><h3>BADGES · THEMES · EFFECTS</h3><p class="ng-small">ORIGIN THEME · ${ng.collections.includes('ORIGIN')?'UNLOCKED':'LOCKED'}<br>${ng.badges.length?ng.badges.join(' · '):'Earn badges through verified play.'}<br>Titles: ${titles.filter(t=>ng.titles.includes(t)).join(' · ')||'Complete milestones to unlock titles.'}</p></div><div class="actions"><button class="btn" id="ngSaveTitle">SAVE TITLE</button><button class="btn ghost" id="ngBack">BACK</button></div>`,'collection');$('ngSaveTitle').onclick=()=>{ng.activeTitle=$('ngTitle').value;ngSave();toast('TITLE EQUIPPED')};$('ngBack').onclick=ngWelcome;
+}
+function ngStatistics(){
+ let s=ng.sessions, total=ng.totalPlay;
+ setScreen(`<div class="eyebrow">LOCAL LIFETIME RECORD</div><h2 class="sectiontitle">MASTER STATISTICS</h2><div class="ng-grid">${ngMetric('TOTAL PLAY TIME',Math.floor(total/60)+'m '+Math.floor(total%60)+'s')}${ngMetric('TOTAL RUNS',s.length)}${ngMetric('TOTAL TARGETS',ng.totalTargets)}${ngMetric('TOTAL HAZARDS',ng.totalHazards)}${ngMetric('TOTAL COMBOS',ng.totalCombos)}${ngMetric('PERFECT ROUNDS',ng.totalPerfect)}${ngMetric('TOTAL MISTAKES',ng.totalMistakes)}${ngMetric('TOTAL MISSES',ng.totalMisses)}${ngMetric('POWER-UPS',ng.totalPowerups)}${ngMetric('BEST SCORE',best.toLocaleString())}${ngMetric('BEST COMBO',bestCombo)}${ngMetric('TOTAL XP',ng.totalXP)}${ngMetric('PATTERNS BROKEN',ng.patternsBroken)}${ngMetric('ADAPTIVE EVENTS',ng.events)}${ngMetric('CLUTCH SUCCESS',ng.clutchSuccess)}</div><div class="ng-panel"><h3>EVOLUTION TIMELINE</h3>${s.length?s.filter((x,i)=>[0,4,9,24].includes(i)).map(x=>`<div class="ng-row"><span>SESSION ${x.index}</span><span>${x.accuracy}% accuracy · ${x.score} score</span></div>`).join(''):'Complete sessions to build your evolution timeline.'}</div><div class="actions"><button class="btn" id="ngBack">BACK</button></div>`,'statistics');$('ngBack').onclick=ngWelcome;
+}
+function ngSettings(){
+ setScreen(`<div class="eyebrow">ACCESSIBILITY · PERFORMANCE · CONTROLS</div><h2 class="sectiontitle">NEXT-GEN SETTINGS</h2>${[['highContrast','High contrast'],['largeUI','Large UI'],['colorShapes','Color + shape identification'],['reducedFlashing','Reduced flashing'],['leftHanded','Left-handed mode'],['spatialSound','Directional sound cues'],['stream','Stream mode']].map(([k,l])=>`<div class="settingrow">${l}<input type="checkbox" id="ng_${k}" ${ng.settings[k]?'checked':''}></div>`).join('')}<div class="settingrow">Quality<select id="ng_quality"><option>AUTO</option><option>ECO</option><option>BALANCED</option><option>ULTRA</option></select></div><div class="actions"><button class="btn" id="ngSave">SAVE</button><button class="btn ghost" id="ngBack">BACK</button></div>`,'ngsettings');$('ng_quality').value=ng.settings.quality;Object.keys(ng.settings).forEach(k=>{let el=$('ng_'+k);if(el)el.checked=ng.settings[k]});$('ngSave').onclick=()=>{Object.keys(ng.settings).forEach(k=>{let el=$('ng_'+k);if(el)ng.settings[k]=el.checked});ng.settings.quality=$('ng_quality').value;ngSave();toast('LOCAL SETTINGS SAVED');ngWelcome()};$('ngBack').onclick=ngWelcome;
+}
+function ngData(){
+ setScreen(`<div class="eyebrow">OFFLINE PROFILE TRANSFER</div><h2 class="sectiontitle">EXPORT / IMPORT</h2><p class="bodycopy">Only game statistics, settings, unlocks and skill estimates are included. No personal information.</p><div class="ng-panel"><h3>PROFILE BACKUP</h3><button class="btn" id="ngExport">EXPORT TGKY_PROFILE.JSON</button></div><div class="ng-panel"><h3>RESTORE PROFILE</h3><input class="ng-input" id="ngImportFile" type="file" accept="application/json,.json"><button class="btn secondary" id="ngImport">IMPORT PROFILE</button></div><div class="actions"><button class="btn ghost" id="ngBack">BACK</button></div>`,'data');$('ngExport').onclick=()=>{let data={format:'TGKY_PROFILE',version:1,exportedAt:new Date().toISOString(),profile:ng,legacy:{best,bestCombo,completed,achievements,history}};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TGKY_PROFILE.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('ngImport').onclick=()=>{let f=$('ngImportFile').files[0];if(!f)return toast('CHOOSE A PROFILE FILE');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(d.format!=='TGKY_PROFILE'||!d.profile)throw Error();ng={...ng,...d.profile,twin:{...ng.twin,...d.profile.twin},settings:{...ng.settings,...d.profile.settings}};if(d.legacy){best=d.legacy.best||best;bestCombo=d.legacy.bestCombo||bestCombo;completed=d.legacy.completed||completed;achievements=d.legacy.achievements||achievements;history=d.legacy.history||history;persist()}ngSave();toast('PROFILE RESTORED');ngWelcome()}catch(e){toast('INVALID TGKY PROFILE')}};r.readAsText(f)};$('ngBack').onclick=ngWelcome;
+}
+function ngRecordSession(won){
+ if(!stats)return;
+ let acc=stats.attempts?stats.success/stats.attempts:0,rt=ngAvg(stats.reaction)||1, risk=stats.hazards/Math.max(1,stats.targets+stats.hazards);
+ let old={...ng.twin};
+ const blend=(key,val)=>ngClamp(old[key]*.72+val*100*.28);
+ ng.twin.reaction=blend('reaction',Math.max(0,Math.min(1,1-rt/1.2)));
+ ng.twin.accuracy=blend('accuracy',acc);
+ ng.twin.speed=blend('speed',Math.max(0,Math.min(1,1-rt/1.3)));
+ ng.twin.risk=blend('risk',risk);
+ ng.twin.consistency=blend('consistency',Math.max(0,1-(stats.mistakes/Math.max(1,stats.attempts)) ));
+ ng.twin.movement=blend('movement',Math.min(1,stats.moveDistance/Math.max(1,totalTime*.4)));
+ ng.twin.predictability=blend('predictability',Math.abs(stats.leftTime-stats.rightTime)/Math.max(1,totalTime));
+ ng.twin.recovery=blend('recovery',stats.lives===3?1:stats.lives>0?.65:.2);
+ ng.twin.adaptability=blend('adaptability',Math.min(1,(stats.adaptiveWins+stats.events.length+stats.perfect)/5));
+ let row={index:ng.sessions.length+1,score:Math.floor(stats.score),accuracy:(acc*100).toFixed(1),reaction:rt.toFixed(2),combo:comboPeak,won,playTime:totalTime,seed:ng.runSeed,personality:ngPersonality(),date:Date.now()};
+ if(!window.ngPractice){ng.sessions.push(row);ng.totalPlay+=totalTime;ng.totalTargets+=stats.targets;ng.totalHazards+=stats.hazards;ng.totalCombos+=comboPeak;ng.totalPerfect+=stats.perfect;ng.totalMistakes+=stats.mistakes;ng.totalMisses+=stats.missed;ng.totalPowerups+=stats.powerups;ng.totalXP+=Math.floor(stats.score/10)+stats.targets*2;ng.events+=stats.events.length;ng.patternsBroken+=stats.adaptiveWins;ng.lastGoal=ngPlan()[0];}
+ else {window.ngPractice=null}
+ if(ng.twin.accuracy>=70&&!ng.badges.includes('PRECISION'))ng.badges.push('PRECISION');
+ if(ng.twin.reaction>=70&&!ng.badges.includes('REFLEX'))ng.badges.push('REFLEX');
+ if(ng.twin.adaptability>=70&&!ng.badges.includes('ADAPTIVE MIND'))ng.badges.push('ADAPTIVE MIND');
+ if(ng.sessions.length>=20&&ng.twin.adaptability>=85)ng.titles.push('PROTOCOL MASTER');
+ ng.personality=ngPersonality();ng.lastSeen=Date.now();ngSave();
+}
+function ngLiveUpdate(){
+ if(!run)return;
+ let el=$('ngLive');if(!el)return;
+ el.textContent=`AI DIRECTOR · ${ngPersonality()} · LV ${round} · COMBO ×${combo} · ${Math.round(difficulty*100)}%`;
+ if(ng.settings.stream)el.textContent=`TGKY · ${Math.floor(stats.score)} · ×${combo} · LEVEL ${round} · ${ngPersonality()}`;
+}
+function ngResultCard(){
+ let s=style(),rt=ngAvg(stats.reaction);
+ return `<div class="ng-panel"><h3>YOUR DIGITAL TWIN · UPDATED</h3><div class="ng-grid">${ngMetric('REACTION',Math.round(ng.twin.reaction))}${ngMetric('PRECISION',Math.round(ng.twin.accuracy))}${ngMetric('ADAPTABILITY',Math.round(ng.twin.adaptability))}${ngMetric('RECOVERY',Math.round(ng.twin.recovery))}</div></div>
+ <div class="ng-panel"><h3>BEHAVIOR TIMELINE</h3>${ng.timeline.slice(-8).map(x=>`<div class="ng-row"><span>${Math.floor(x.t).toString().padStart(2,'0')}s · ${x.label}</span><span>RECORDED</span></div>`).join('')||'No major behavior changes recorded.'}</div>
+ <div class="ng-panel"><h3>BEHAVIOR ZONES · ESTIMATED FROM GAMEPLAY</h3><div class="ng-row"><span>LEFT / CENTER / RIGHT</span><span>${Math.round(stats.leftTime/Math.max(1,totalTime)*100)}% / ${Math.round(Math.max(0,1-(stats.leftTime+stats.rightTime)/Math.max(1,totalTime))*100)}% / ${Math.round(stats.rightTime/Math.max(1,totalTime)*100)}%</span></div><div class="ng-dots">${Array.from({length:25},(_,i)=>`<i class="${i%5===2?'hot':''}"></i>`).join('')}</div><p class="ng-small">Attention map is inferred from successful gameplay positions; it does not measure eye movement.</p></div>
+ <div class="ng-panel"><h3>AI DIRECTOR DEBRIEF</h3><p class="ng-small">${ngStory()} Current personality: ${ngPersonality()}. ${stats.hazards?'A recovery opportunity was prioritized after hazard pressure.':'Your clean play was rewarded with a higher-complexity test.'}</p></div>`;
+}
+
+
+// Persistent skill progression: XP is derived only from measured session performance.
+const _ngOldRecordSession=ngRecordSession;
+ngRecordSession=function(won){
+ const previous={...ng.twin};
+ const previousBadges=[...(ng.badges||[])];
+ _ngOldRecordSession(won);
+ const skillXP=ng.skillXP||(ng.skillXP={});
+ const skillReport={date:Date.now(),skills:{},newBadges:[]};
+ Object.keys(ng.twin).forEach(key=>{
+   const before=Number(previous[key]||0), after=Number(ng.twin[key]||0);
+   // XP tracks demonstrated improvement; no badge or title contributes XP.
+   const gained=Math.max(0,Math.round((after-before)*10));
+   skillXP[key]=Math.max(0,Number(skillXP[key]||0))+gained;
+   const level=1+Math.floor(after/10);
+   const progress=after>=100?100:Math.round((after%10)*10);
+   skillReport.skills[key]={previous:before,current:after,xp:gained,totalXP:skillXP[key],level,progress,increased:after>before};
+ });
+ skillReport.newBadges=(ng.badges||[]).filter(b=>!previousBadges.includes(b));
+ ng._badgeSnapshot=[...(ng.badges||[])];
+ ng.lastSkillReport=skillReport;
+ ngSave();
+};
+
+const _ngOldReport=report;
+report=function(won,grade){_ngOldReport(won,grade);$('ngLive').style.display='none';card.insertAdjacentHTML('beforeend',ngResultCard());
+ const sr=ng.lastSkillReport;
+ if(sr){
+   const rows=Object.entries(sr.skills).map(([key,v])=>`<div class="ng-skill" style="grid-template-columns:1fr">
+     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+       <strong style="color:${v.increased?'#a9f1d3':'#eaf1ff'}">${key.toUpperCase()} ${v.increased?'▲ INCREASED':''}</strong>
+       <b>LV ${v.level}</b>
+     </div>
+     <div class="ng-row"><span>Previous → New</span><span>${Math.round(v.previous)} → ${Math.round(v.current)}</span></div>
+     <div class="ng-row"><span>XP gained · Total XP</span><span>+${v.xp} · ${v.totalXP}</span></div>
+     <div class="ng-row"><span>Next level progress</span><span>${v.progress}%</span></div>
+     <div class="ng-bar"><i style="width:${v.progress}%"></i></div>
+   </div>`).join('');
+   card.insertAdjacentHTML('beforeend',`<div class="ng-panel" id="ngSessionSkillProgress">
+     <h3>SKILL TREE · SESSION PROGRESS</h3>
+     <p class="ng-small">Values update from this session's recorded gameplay. Badges are achievements only and do not increase skill values or player power.</p>
+     ${rows}
+     <div class="ng-row"><span>NEW BADGES</span><span>${sr.newBadges.length?sr.newBadges.join(' · '):'None this session'}</span></div>
+     <div class="ng-actions"><button class="btn secondary" id="ngViewSkillTree">VIEW SKILL TREE</button></div>
+   </div>`);
+   const view=$('ngViewSkillTree'); if(view)view.onclick=ngSkills;
+ }};
+// Gameplay telemetry: lightweight behavior timeline and seeded run metadata.
+const _ngOldStart=start;
+start=function(){ng.timeline=[];ng.runSeed='TGKY-'+Math.random().toString(36).slice(2,7).toUpperCase();window.ngDuration=window.ngDuration||'STANDARD';_ngOldStart();$('ngLive').style.display='block';ngEvent('Run started');ngLiveUpdate()};
+const _ngOldFinish=finish;
+finish=function(won){ngEvent(won?'Protocol completed':'Run ended');ngRecordSession(won);_ngOldFinish(won)};
+const _ngOldCollect=collect;
+collect=function(o){_ngOldCollect(o);if(stats.targets===1)ngEvent('First successful reaction');if(combo===10)ngEvent('Energy pulse · combo ten');if(combo===15)ngEvent('Particle burst · combo fifteen');if(combo===20)ngEvent('Protocol surge · combo twenty');if(combo===30)ngEvent('Mastery effect · combo thirty');ngLiveUpdate()};
+const _ngOldHit=hit;
+hit=function(){_ngOldHit();if(stats.lives===1)ngEvent('Critical state · clutch opportunity');ngLiveUpdate()};
+const _ngOldUpdate=update;
+update=function(dt){_ngOldUpdate(dt);if(run){if(totalTime>5&&Math.floor(totalTime)===5&&ng.timeline.length<3)ngEvent('Fast reaction profile sampled');if(totalTime>12&&ng.timeline.length<4)ngEvent('Movement preference detected');if(totalTime>21&&ng.timeline.length<5)ngEvent('Risk profile updated');ngLiveUpdate()}};
+welcome=ngWelcome;
+ngWelcome();
+
+$('sound').textContent=settings.sound?'♫':'×';ngWelcome();last=performance.now();requestAnimationFrame(loop);
+
+/* TGKY STABILITY + ORIENTATION + ADAPTIVE DIRECTOR PATCH */
+const tgkyOriginalResize=resize;
+function tgkyApplyOrientation(){
+  const mode=settings.orientation||'portrait';
+  document.documentElement.dataset.tgkyOrientation=mode;
+  game.classList.toggle('tgky-portrait',mode==='portrait');
+  game.classList.toggle('tgky-landscape',mode==='landscape');
+  // Native orientation lock is best-effort and only works in supported installed browsers.
+  if(mode!=='auto' && window.screen.orientation && typeof window.screen.orientation.lock==='function'){
+    window.screen.orientation.lock(mode).catch(()=>{});
+  } else if(mode==='auto' && window.screen.orientation && typeof window.screen.orientation.unlock==='function') {
+    try{window.screen.orientation.unlock()}catch(e){}
+  }
+  tgkyOriginalResize();
+}
+resize=tgkyApplyOrientation;
+const tgkyOldOrientationScreen=orientationScreen;
+orientationScreen=function(){tgkyOldOrientationScreen();card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  settings.orientation=b.dataset.o;
+  card.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('selected',x===b));
+  $('pref').textContent='PREFERENCE: '+settings.orientation.toUpperCase();
+});};
+const tgkyOldPersist=persist;
+persist=function(){try{tgkyOldPersist()}catch(e){toast('SAVE FAILED · STORAGE MAY BE FULL')}};
+// A smoother director: difficulty responds to recent accuracy, reaction time, misses and remaining lives.
+let tgkyDirectorTarget=1,tgkyDirectorMood='BALANCED';
+adapt=function(){
+  const attempts=Math.max(1,stats.attempts),accuracy=stats.success/attempts;
+  const missRate=stats.missed/attempts, hazardRate=stats.hazards/Math.max(1,totalTime/10);
+  const reaction=avg(stats.reaction)||.75;
+  const reflex=Math.max(0,Math.min(1,(.9-reaction)/.65));
+  const performance=accuracy*.48+(1-missRate)*.22+reflex*.30;
+  let multiplier=performance>.84?1.12:performance>.70?1.075:performance>.52?1.02:.94;
+  if(stats.lives===1)multiplier*=.88; else if(stats.lives===2)multiplier*=.96;
+  if(hazardRate>.8)multiplier*=.94;
+  tgkyDirectorTarget=base[round-1]*Math.max(.82,Math.min(1.16,multiplier));
+  tgkyDirectorMood=performance>.78?'CHALLENGE':performance<.48?'RECOVERY':'BALANCED';
+  return tgkyDirectorTarget;
+};
+const tgkyOldUpdate=update;
+update=function(dt){
+  if(!run||paused||!stats)return;
+  tgkyOldUpdate(dt);
+  if(run && $('ngLive')) $('ngLive').dataset.director=tgkyDirectorMood;
+};
+const tgkyOldSpawn=spawn;
+spawn=function(){
+  // Avoid impossible early pressure; introduce counterplay only after enough observations.
+  if(!stats || objects.length>=8)return;
+  tgkyOldSpawn();
+  const latest=objects[objects.length-1];
+  if(latest && round>=3 && stats.attempts>=8 && tgkyDirectorMood==='RECOVERY' && latest.type==='orange' && Math.random()<.55)latest.type='green';
+};
+const tgkyOldStart=start;
+start=function(){
+  keys.left=keys.right=false;
+  tgkyOldStart();
+  difficulty=base[0];
+  tgkyDirectorTarget=difficulty;tgkyDirectorMood='BALANCED';
+  resize();
+};
+const tgkyOldFinish=finish;
+let tgkyFinishing=false;
+finish=function(won){if(tgkyFinishing||!run)return;tgkyFinishing=true;keys.left=keys.right=false;try{tgkyOldFinish(won)}finally{tgkyFinishing=false}};
+// Prevent stuck movement after a tab switch, browser interruption or lost touch capture.
+addEventListener('blur',()=>{keys.left=keys.right=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.left=keys.right=false;if(run&&!paused)pauseScreen()}});
+// Keep the game canvas and controls within small mobile viewports.
+const tgkyStyle=document.createElement('style');
+tgkyStyle.textContent=`
+html,body,#app{min-height:100%;}
+#game{width:min(1180px,100%);height:min(900px,100%);}
+#game.tgky-portrait{width:min(100%,560px);height:min(100%,900px);}
+#game.tgky-landscape{width:min(100%,1180px);height:min(100%,720px);}
+@media(max-width:600px){#app{padding:0}#game{border-radius:0;min-height:100dvh;height:100dvh;width:100%;}#game.tgky-portrait{width:min(100vw,560px);height:100dvh;}#game.tgky-landscape{width:100vw;height:100dvh;} .hud{padding:0 9px}.brand{font-size:8px;letter-spacing:1px}.pill{padding:7px 8px;font-size:9px}.icon{width:32px;height:32px}#controls{bottom:max(12px,env(safe-area-inset-bottom));gap:12px}.control{width:68px;height:54px}}
+@media(max-height:520px){#game{min-height:0}.hud{height:48px}#message{top:58px}.card{padding:16px;max-height:94%;}.hero{font-size:28px}.sub{margin:9px auto 13px}}
+`;
+document.head.appendChild(tgkyStyle);
+settings.orientation=settings.orientation||'auto';tgkyApplyOrientation();
+
+})();
+
+/* TGKY FORCE-ORIENTATION FALLBACK
+   CSS rotates the game when the browser refuses a native Android orientation lock.
+   The canvas uses the untransformed layout dimensions so gameplay remains correctly sized. */
+(function tgkyForceOrientationFallback(){
+  const style=document.createElement('style');
+  style.id='tgky-force-orientation-style';
+  style.textContent=`
+    html,body{margin:0;width:100%;height:100%;overflow:hidden}
+    #app{width:100%;height:100%;min-height:0;overflow:hidden}
+    #game{transform-origin:center center}
+    html[data-tgky-orientation="landscape"] #game{
+      position:fixed!important;left:50%!important;top:50%!important;
+      width:100dvh!important;height:100vw!important;min-height:0!important;
+      max-width:none!important;max-height:none!important;
+      transform:translate(-50%,-50%) rotate(90deg)!important;
+      border-radius:0!important;
+    }
+    html[data-tgky-orientation="portrait"] #game{
+      position:fixed!important;left:50%!important;top:50%!important;
+      width:100vw!important;height:100dvh!important;min-height:0!important;
+      max-width:none!important;max-height:none!important;
+      transform:translate(-50%,-50%)!important;border-radius:0!important;
+    }
+    @media (orientation:landscape){
+      html[data-tgky-orientation="landscape"] #game{
+        width:100vw!important;height:100dvh!important;
+        transform:translate(-50%,-50%)!important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+
+  function apply(){
+    const mode=settings.orientation||'portrait';
+    document.documentElement.dataset.tgkyOrientation=mode;
+    game.classList.toggle('tgky-portrait',mode==='portrait');
+    game.classList.toggle('tgky-landscape',mode==='landscape');
+    // Native locking is attempted after the user's confirmation gesture.
+    if(mode!=='auto'){
+      const lock=()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(mode).catch(()=>{});}catch(e){}};
+      if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+        document.documentElement.requestFullscreen().then(lock).catch(lock);
+      }else lock();
+    }else{
+      try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+    }
+    // Use layout dimensions, not the rotated bounding rectangle.
+    dpr=Math.min(devicePixelRatio||1,2);
+    W=game.clientWidth; H=game.clientHeight;
+    canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    makeStars();
+  }
+  resize=apply;
+  const previousOrientationScreen=orientationScreen;
+  orientationScreen=function(){
+    previousOrientationScreen();
+    card.querySelectorAll('[data-o]').forEach(button=>{
+      button.onclick=()=>{
+        settings.orientation=button.dataset.o;
+        card.querySelectorAll('[data-o]').forEach(item=>item.classList.toggle('selected',item===button));
+        const pref=$('pref'); if(pref)pref.textContent='PREFERENCE: '+settings.orientation.toUpperCase();
+        apply();
+      };
+    });
+    const confirm=$('continue');
+    if(confirm)confirm.onclick=()=>{persist();apply();tutorial();};
+  };
+  addEventListener('resize',()=>{if(settings.orientation!=='auto')apply();});
+  addEventListener('orientationchange',()=>setTimeout(apply,120));
+  apply();
+})();
+
+</script></body></html>
